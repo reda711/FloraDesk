@@ -1,5 +1,6 @@
 @import "tailwindcss";
 
+
 :root{
   --wine:#6d1a36;   /* main burgundy: buttons, headings, prices */
   --wine-d:#4d1127; /* darker burgundy: hover states, footer accents */
@@ -31,6 +32,32 @@
 }
 
 
-.weather-card{display:grid;gap:.6rem;background:var(--blush);border-radius:12px;padding:.9rem;margin-top:.9rem}
-.weather-card .temp{font-family:var(--serif);font-size:2.6rem;font-weight:700;color:var(--wine);line-height:1}
-.weather-card .tip{font-weight:700;color:var(--wine-d)}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

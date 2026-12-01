@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>FloraDesk – Pépinière · Gestion d'inventaire</title>
     <link rel="stylesheet" href="src/output.css" />
+    <link rel="stylesheet" href="style.css">
   </head>
   <body class="bg-cream font-sans text-gray-800">
     <div class="h-12 lg:h-8 bg-wine flex justify-center items-center">
@@ -14,20 +15,26 @@
       </p>
     </div>
 
-    <header class="sticky top-0 bg-white border-b border-wine/10">
+    <header
+      class="sticky top-0 bg-white border-b border-wine/10"
+      style="position: sticky; top: 0; z-index: 9999"
+    >
       <div class="flex h-16 justify-around items-center">
-        <a href="#top" class="flex gap-2 items-center"
-        >
-          <span class="text-2xl" >🌸</span>
+        <a href="#top" class="flex gap-2 items-center">
+          <span class="text-2xl">🌸</span>
           <span class="text-2xl text-wine">FloraDesk</span>
         </a>
         <nav class="hidden lg:flex gap-8 text-sm">
-                  <a href="#categories" class="hover:text-wine">Catégories</a>
+          <a href="#categories" class="hover:text-wine">Catégories</a>
           <a href="#indicateurs" class="hover:text-wine">Indicateurs</a>
           <a href="#inventaire" class="hover:text-wine">Inventaire</a>
           <a href="#meteo" class="hover:text-wine">Météo</a>
         </nav>
-        <button id="add-btn" type="button" class="bg-wine rounded h-10 w-24 text-white hover:cursor-pointer">
+        <button
+          id="add-btn"
+          type="button"
+          class="bg-wine rounded h-10 w-24 text-white hover:cursor-pointer"
+        >
           + Ajouter
         </button>
       </div>
@@ -35,8 +42,12 @@
 
     <main id="top">
       <section>
-        <div class="bg-blush pb-8 lg:flex lg:items-center lg:justify-center lg:gap-8 lg:px-8">
-          <div class="flex flex-col flex-wrap gap-4 ml-4 mr-16 pt-6 lg:max-w-lg">
+        <div
+          class="bg-blush pb-8 lg:flex lg:items-center lg:justify-center lg:gap-8 lg:px-8"
+        >
+          <div
+            class="flex flex-col flex-wrap gap-4 ml-4 mr-16 pt-6 lg:max-w-lg"
+          >
             <p class="text-wine">FLORADESK</p>
             <h1 id="hero-title" class="text-wine text-2xl mr-16">
               Un inventaire soigné, plante après plante.
@@ -45,30 +56,45 @@
               Suivez vos stocks, anticipez les ruptures et adaptez l'arrosage à
               la météo de votre pépinière.
             </p>
-            <a href="#inventaire" class="bg-wine rounded-xl w-2/3 h-16 text-white text-xl flex items-center justify-center">
+            <a
+              href="#inventaire"
+              class="bg-wine rounded-xl w-2/3 h-16 text-white text-xl flex items-center justify-center"
+            >
               Gérer l'inventaire →
             </a>
           </div>
 
-          <section id="meteo"
-                 class="bg-white text-wine rounded-2xl mt-8 w-9/10 mx-auto lg:mx-0 lg:w-96 pb-4">
+          <section
+            id="meteo"
+            class="bg-white text-wine rounded-2xl mt-8 w-9/10 mx-auto lg:mx-0 lg:w-96 pb-4"
+          >
             <form id="weather-form" class="flex flex-col gap-4 pl-4">
-              <h2 id="weather-title" class="mt-2 text-lg">Météo de la pépinière</h2>
+              <h2 id="weather-title" class="mt-2 text-lg">
+                Météo de la pépinière
+              </h2>
 
-              <label for="city-input" class="sr-only">Rechercher une autre ville</label>
-              <input type="search" id="city-input" autocomplete="off"
-                     class="border rounded-lg w-[95%] h-12 pl-2" placeholder="Enter une ville " />
+              <label for="city-input" class="sr-only"
+                >Rechercher une autre ville</label
+              >
+              <input
+                type="search"
+                id="city-input"
+                autocomplete="off"
+                class="border rounded-lg w-[95%] h-12 pl-2"
+                placeholder="Enter une ville "
+              />
 
-              <button type="submit" id="weather-btn"
-                      class="bg-wine rounded-xl w-[95%] h-12 text-white text-xl hover:cursor-pointer">
+              <button
+                type="submit"
+                id="weather-btn"
+                class="bg-wine rounded-xl w-[95%] h-12 text-white text-xl hover:cursor-pointer"
+              >
                 Voir la météo
               </button>
               <p id="meteoerror" class="text-red text-center hidden"></p>
             </form>
 
-            <div id="weather-out" class="mt-4 px-4 text-center">
-             
-            </div>
+            <div id="weather-out" class="mt-4 px-4 text-center"></div>
           </section>
         </div>
       </section>
@@ -80,13 +106,17 @@
           <span class="flex-1 h-px bg-wine/20"></span>
         </h2>
 
-        <div id="cats" class="flex gap-4 overflow-x-auto py-4 lg:justify-center">
-        </div>
+        <div
+          id="cats"
+          class="flex gap-4 overflow-x-auto py-4 lg:justify-center"
+        ></div>
       </section>
 
       <section id="indicateurs" class="max-w-6xl mx-auto px-4 pt-4">
         <h2 id="kpi-title" class="sr-only">Indicateurs clés</h2>
-        <div class="bg-blush rounded-2xl grid grid-cols-2 lg:grid-cols-4 gap-2 p-3">
+        <div
+          class="bg-blush rounded-2xl grid grid-cols-2 lg:grid-cols-4 gap-2 p-3"
+        >
           <div class="flex items-center gap-3 p-2">
             <span class="text-3xl" aria-hidden="true">🌱</span>
             <div>
@@ -127,8 +157,12 @@
 
         <div class="grid gap-3 my-4 sm:grid-cols-[2fr_1fr_auto]">
           <label for="search" class="sr-only">Rechercher une plante</label>
-          <input id="search" type="search" placeholder="Rechercher par nom commun ou scientifique…"
-                 class="border rounded-lg h-12 pl-3 w-full bg-white" />
+          <input
+            id="search"
+            type="search"
+            placeholder="Rechercher par nom commun ou scientifique…"
+            class="border rounded-lg h-12 pl-3 w-full bg-white"
+          />
 
           <label for="sort" class="sr-only">Trier</label>
           <select id="sort" class="border rounded-lg h-12 w-full bg-white">
@@ -140,27 +174,31 @@
             <option value="qty-desc">Quantité décroissante</option>
           </select>
 
-          <button id="reset-btn" type="button"
-                  class="border border-wine text-wine rounded-lg h-12 px-4 bg-white">
+          <button
+            id="reset-btn"
+            type="button"
+            class="border border-wine text-wine rounded-lg h-12 px-4 bg-white"
+          >
             Réinitialiser
           </button>
         </div>
 
         <div id="status" class="text-center text-gray-600"></div>
 
-        <div id="grid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          
-        </div>
+        <div
+          id="grid"
+          class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+        ></div>
       </section>
     </main>
 
-    <!-- FOOTER -->
     <footer class="bg-wine text-white mt-12">
       <div class="max-w-6xl mx-auto px-4 py-8 grid gap-6 sm:grid-cols-3">
         <div>
           <p class="text-2xl">🌸 FloraDesk</p>
           <p class="text-sm mt-2 opacity-90">
-            Une application d'inventaire simple pour les équipes de la pépinière.
+            Une application d'inventaire simple pour les équipes de la
+            pépinière.
           </p>
         </div>
         <div class="text-sm flex flex-col gap-1">
@@ -180,54 +218,135 @@
       </p>
     </footer>
 
-    <dialog id="modal"
-            class="rounded-2xl p-6 w-[92vw] max-w-md backdrop:bg-black/50 m-auto">
+    <dialog
+      id="modal"
+      class="rounded-2xl p-6 w-[92vw] max-w-md backdrop:bg-black/50 m-auto"
+    >
       <form id="plant-form" novalidate class="flex flex-col gap-3">
         <h2 id="modal-title" class="text-2xl text-wine">Ajouter une plante</h2>
 
-        <label class="text-sm font-bold">Nom commun *
-          <input name="name" required class="border rounded-lg h-11 pl-2 w-full font-normal mt-1" />
-          <span class="err text-xs text-red-700 font-normal" data-for="name" hidden>2 à 60 caractères (lettres, chiffres, espaces, - ').</span>
+        <label class="text-sm font-bold"
+          >Nom commun *
+          <input
+            name="name"
+            required
+            class="border rounded-lg h-11 pl-2 w-full font-normal mt-1"
+          />
+          <span
+            class="err text-xs text-red-700 font-normal"
+            data-for="name"
+            hidden
+            >2 à 60 caractères (lettres, chiffres, espaces, - ').</span
+          >
         </label>
 
-        <label class="text-sm font-bold">Nom scientifique
-          <input name="scientific" class="border rounded-lg h-11 pl-2 w-full font-normal mt-1" />
-          <span class="err text-xs text-red-700 font-normal" data-for="scientific" hidden>Lettres uniquement (max 80).</span>
+        <label class="text-sm font-bold"
+          >Nom scientifique
+          <input
+            name="scientific"
+            class="border rounded-lg h-11 pl-2 w-full font-normal mt-1"
+          />
+          <span
+            class="err text-xs text-red-700 font-normal"
+            data-for="scientific"
+            hidden
+            >Lettres uniquement (max 80).</span
+          >
         </label>
 
-        <label class="text-sm font-bold">Catégorie *
-          <select name="category" class="border rounded-lg h-11 w-full font-normal mt-1"></select>
-          <span class="err text-xs text-red-700 font-normal" data-for="category" hidden>Choisissez une catégorie.</span>
+        <label class="text-sm font-bold"
+          >Catégorie *
+          <select
+            name="category"
+            class="border rounded-lg h-11 w-full font-normal mt-1"
+          ></select>
+          <span
+            class="err text-xs text-red-700 font-normal"
+            data-for="category"
+            hidden
+            >Choisissez une catégorie.</span
+          >
         </label>
 
-        <label class="text-sm font-bold">Exposition *
-          <select name="exposure" class="border rounded-lg h-11 w-full font-normal mt-1">
+        <label class="text-sm font-bold"
+          >Exposition *
+          <select
+            name="exposure"
+            class="border rounded-lg h-11 w-full font-normal mt-1"
+          >
             <option value="">— Choisir —</option>
             <option>Soleil</option>
             <option>Mi-ombre</option>
             <option>Ombre</option>
           </select>
-          <span class="err text-xs text-red-700 font-normal" data-for="exposure" hidden>Choisissez une exposition.</span>
+          <span
+            class="err text-xs text-red-700 font-normal"
+            data-for="exposure"
+            hidden
+            >Choisissez une exposition.</span
+          >
         </label>
 
-        <label class="text-sm font-bold">Quantité *
-          <input name="quantity" inputmode="numeric" class="border rounded-lg h-11 pl-2 w-full font-normal mt-1" />
-          <span class="err text-xs text-red-700 font-normal" data-for="quantity" hidden>Entier positif (0 à 99999).</span>
+        <label class="text-sm font-bold"
+          >Quantité *
+          <input
+            name="quantity"
+            inputmode="numeric"
+            class="border rounded-lg h-11 pl-2 w-full font-normal mt-1"
+          />
+          <span
+            class="err text-xs text-red-700 font-normal"
+            data-for="quantity"
+            hidden
+            >Entier positif (0 à 99999).</span
+          >
         </label>
 
-        <label class="text-sm font-bold">Prix unitaire (DH) *
-          <input name="price" inputmode="decimal" class="border rounded-lg h-11 pl-2 w-full font-normal mt-1" />
-          <span class="err text-xs text-red-700 font-normal" data-for="price" hidden>Nombre positif, 2 décimales max (ex. 45.50).</span>
+        <label class="text-sm font-bold"
+          >Prix unitaire (DH) *
+          <input
+            name="price"
+            inputmode="decimal"
+            class="border rounded-lg h-11 pl-2 w-full font-normal mt-1"
+          />
+          <span
+            class="err text-xs text-red-700 font-normal"
+            data-for="price"
+            hidden
+            >Nombre positif, 2 décimales max (ex. 45.50).</span
+          >
         </label>
 
-        <label class="text-sm font-bold">URL de l'image (optionnel)
-          <input name="image" type="text" class="border rounded-lg h-11 pl-2 w-full font-normal mt-1" />
-          <span class="err text-xs text-red-700 font-normal" data-for="image" hidden>URL invalide (http:// ou https://).</span>
+        <label class="text-sm font-bold"
+          >URL de l'image (optionnel)
+          <input
+            name="image"
+            type="text"
+            class="border rounded-lg h-11 pl-2 w-full font-normal mt-1"
+          />
+          <span
+            class="err text-xs text-red-700 font-normal"
+            data-for="image"
+            hidden
+            >URL invalide (http:// ou https://).</span
+          >
         </label>
 
         <div class="flex justify-end gap-2 mt-2">
-          <button type="button" id="cancel-btn" class="border border-wine text-wine rounded px-4 h-10">Annuler</button>
-          <button type="submit" id="save-btn" class="bg-wine text-white rounded px-4 h-10">Enregistrer</button>
+          <button
+            type="button"
+            id="cancel-btn"
+            class="border border-wine text-wine rounded px-4 h-10"
+          >
+            Annuler
+          </button>
+          <button
+            type="submit"
+            id="save-btn"
+            class="bg-wine text-white rounded px-4 h-10"
+          >
+            Enregistrer
+          </button>
         </div>
       </form>
     </dialog>
