@@ -29,3 +29,8 @@
   --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --font-sans: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
+
+
+.weather-card{display:grid;gap:.6rem;background:var(--blush);border-radius:12px;padding:.9rem;margin-top:.9rem}
+.weather-card .temp{font-family:var(--serif);font-size:2.6rem;font-weight:700;color:var(--wine);line-height:1}
+.weather-card .tip{font-weight:700;color:var(--wine-d)}

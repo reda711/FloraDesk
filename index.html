@@ -27,7 +27,7 @@
           <a href="#inventaire" class="hover:text-wine">Inventaire</a>
           <a href="#meteo" class="hover:text-wine">Météo</a>
         </nav>
-        <button id="add-btn" type="button" class="bg-wine rounded h-10 w-24 text-white">
+        <button id="add-btn" type="button" class="bg-wine rounded h-10 w-24 text-white hover:cursor-pointer">
           + Ajouter
         </button>
       </div>
@@ -50,37 +50,26 @@
             </a>
           </div>
 
-          <aside id="meteo"
+          <section id="meteo"
                  class="bg-white text-wine rounded-2xl mt-8 w-9/10 mx-auto lg:mx-0 lg:w-96 pb-4">
             <form id="weather-form" class="flex flex-col gap-4 pl-4">
               <h2 id="weather-title" class="mt-2 text-lg">Météo de la pépinière</h2>
 
-              <label for="city-select" class="sr-only">Ville</label>
-              <select class="border rounded-lg w-[95%] h-12" name="cities" id="city-select">
-                <option value="Rabat">Rabat</option>
-                <option value="Nador">Nador</option>
-                <option value="Meknès">Meknès</option>
-                <option value="Safi">Safi</option>
-                <option value="Youssoufia">Youssoufia</option>
-                <option value="Marrakech">Marrakech</option>
-                <option value="Casablanca">Casablanca</option>
-                <option value="Agadir">Agadir</option>
-              </select>
-
               <label for="city-input" class="sr-only">Rechercher une autre ville</label>
               <input type="search" id="city-input" autocomplete="off"
-                     class="border rounded-lg w-[95%] h-12 pl-2" placeholder="Autre ville ..." />
+                     class="border rounded-lg w-[95%] h-12 pl-2" placeholder="Enter une ville " />
 
               <button type="submit" id="weather-btn"
-                      class="bg-wine rounded-xl w-[95%] h-12 text-white text-xl">
+                      class="bg-wine rounded-xl w-[95%] h-12 text-white text-xl hover:cursor-pointer">
                 Voir la météo
               </button>
+              <p id="meteoerror" class="text-red text-center hidden"></p>
             </form>
 
-            <div id="weather-out" aria-live="polite" class="mt-4 px-4 text-center">
+            <div id="weather-out" class="mt-4 px-4 text-center">
              
             </div>
-          </aside>
+          </section>
         </div>
       </section>
 
@@ -157,9 +146,15 @@
           </button>
         </div>
 
-        <div id="status" aria-live="polite" class="text-center text-gray-600"></div>
+        <div id="status" class="text-center text-gray-600"></div>
 
         <div id="grid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
     <footer class="bg-wine text-white mt-12">
       <div class="max-w-6xl mx-auto px-4 py-8 grid gap-6 sm:grid-cols-3">
         <div>
@@ -181,7 +176,7 @@
         </div>
       </div>
       <p class="border-t border-white/20 text-xs text-center py-4">
-        © 2026 FloraDesk · Vanilla JS · Open-Meteo
+        © 2026 FloraDesk ·
       </p>
     </footer>
 
