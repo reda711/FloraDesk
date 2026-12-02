@@ -2,7 +2,9 @@ import { getWeatherData } from "./weather.js";
 const weatherForm = document.getElementById("weather-form");
 const plantsContainer = document.getElementById("grid");
 const plantsStatus = document.getElementById("status");
-const plantsURL = "../data/plants.json";
+const plantsURL = "http://localhost:3000/plants";
+const dialog = document.getElementById("modal");
+const form = document.getElementById("plant-form");
 
 const normalizeName = (name) => {
   return name
@@ -72,34 +74,42 @@ weatherForm.addEventListener("submit", async (e) => {
 const fetchPlants = async (url, options = {}) => {
   try {
     const config = {
-      method: options.method,
-      header: {
-        "content-type": "application/json",
-        ...options.header,
+      method: options.method || "GET",
+      headers: {
+        "Content-Type": "application/json",
+        ...options.headers,
       },
-      body: options.body,
     };
+
     if (options.body !== undefined) {
       config.body = JSON.stringify(options.body);
     }
-    const data = await fetch(url, options);
-    if (!data.ok) {
-      throw new Error(`https error : ${data.status}`);
+
+    const response = await fetch(url, config);
+
+    if (!response.ok) {
+      throw new Error(`HTTP error: ${response.status}`);
     }
-    const result = await data.json();
-    return result;
+
+    return await response.json();
   } catch (error) {
     const p = document.createElement("p");
     p.classList.add("text-red", "text-3xl", "flex", "justify-center");
     p.textContent =
-      "Oops there was something wrong fetching plants data , try again later";
+      "Oops there was something wrong fetching plants data, try again later";
     plantsStatus.appendChild(p);
+
+    console.error(error);
   }
 };
 
 const createPlants = async () => {
-  const data = await fetchPlants(plantsURL);
-  const result = data.plants;
+  const result = await fetchPlants(plantsURL);
+
+  if (!Array.isArray(result)) return;
+
+  plantsContainer.innerHTML = "";
+
   result.forEach((element) => {
     const article = document.createElement("article");
     plantsContainer.appendChild(article);
@@ -112,15 +122,15 @@ const createPlants = async () => {
     );
     const divone = document.createElement("div");
     divone.classList.add("text-3xl", "grid");
-    divone.style.position = "relative"
+    divone.style.position = "relative";
     const img = document.createElement("img");
     img.src = element.image;
-    
+
     divone.appendChild(img);
     img.style.width = "350px";
     img.style.height = "200px";
     img.style.objectFit = "cover";
-    img.style.borderRadius = "12px 12px 0 0"
+    img.style.borderRadius = "12px 12px 0 0";
     const divtwo = document.createElement("div");
     const name = document.createElement("h2");
     const scientificName = document.createElement("p");
@@ -130,37 +140,122 @@ const createPlants = async () => {
     const stock = document.createElement("p");
     if (element.quantity < 5) {
       const badge = document.createElement("span");
-      badge.style.position = "absolute"
-      badge.classList.add("text-white", "rounded-2xl", "text-lg", "px-4", "font-serif")
-      badge.style.backgroundColor = "#b3203f"
-      badge.style.left = "10px"
-      badge.style.top = "10px"
-      badge.textContent = "stock critique"
-      stock.style.color = "#b3203f"
-      article.style.borderColor = "#b3203f"
-      divone.appendChild(badge)
+      badge.style.position = "absolute";
+      badge.classList.add(
+        "text-white",
+        "rounded-2xl",
+        "text-lg",
+        "px-4",
+        "font-serif",
+      );
+      badge.style.backgroundColor = "#b3203f";
+      badge.style.left = "10px";
+      badge.style.top = "10px";
+      badge.textContent = "stock critique";
+      stock.style.color = "#b3203f";
+      article.style.borderColor = "#b3203f";
+      divone.appendChild(badge);
     }
     name.textContent = element.name;
+    name.style.fontWeight = "bold";
     scientificName.textContent = element.scientificName;
+    scientificName.style.fontWeight = "lighter";
     desc.textContent = `${element.category} , ${element.exposition}`;
-    price.textContent = element.price;
+    desc.style.fontWeight = "normal";
+    price.textContent = `${element.price} MAD`;
+    price.style.color = "#b3203f";
+    price.style.fontWeight = "bold";
     stock.textContent = `${element.quantity} en stock`;
     divnum.append(price, stock);
-    divtwo.classList.add("ml-4")
+    divtwo.classList.add("ml-4");
     divtwo.append(name, scientificName, desc, divnum);
     const divthree = document.createElement("div");
-    divthree.classList.add("flex", "justify-around", "mt-2")
-    divthree.style.paddingBottom = "12px"
-    const editBtn = document.createElement("button")
-    const deleteBtn = document.createElement("button")
-    editBtn.textContent = "✎ Modifier"
-    deleteBtn.textContent = "Supprimer"
-    editBtn.classList.add("editbtn")
-    deleteBtn.classList.add("deletebtn")
-    divthree.append(editBtn, deleteBtn)
+    divthree.classList.add("flex", "justify-around", "mt-2");
+    divthree.style.paddingBottom = "12px";
+    const editBtn = document.createElement("button");
+    const deleteBtn = document.createElement("button");
+    editBtn.textContent = "✎ Modifier";
+    deleteBtn.textContent = "Supprimer";
+    editBtn.classList.add("editbtn");
+    deleteBtn.classList.add("deletebtn");
+    divthree.append(editBtn, deleteBtn);
     article.append(divone, divtwo, divthree);
-    console.log(editBtn.className);
   });
 };
-
 createPlants();
+
+document.getElementById("add-btn").addEventListener("click", () => {
+  dialog.showModal();
+});
+document.getElementById("cancel-btn").addEventListener("click", () => {
+  dialog.close();
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    dialog.close();
+  }
+});
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const validateFunction = () => {
+    if (!document.getElementById("name").value.trim()) {
+      document.getElementById("nameerr").hidden = false;
+      return false;
+    } else {
+      document.getElementById("nameerr").hidden = true;
+    }
+    if (document.getElementById("category").value === "all") {
+      document.getElementById("caterr").hidden = false;
+      return false;
+    } else {
+      document.getElementById("caterr").hidden = true;
+    }
+    if (document.getElementById("expo").value === "all") {
+      document.getElementById("expoerr").hidden = false;
+      return false;
+    } else {
+      document.getElementById("expoerr").hidden = true;
+    }
+    if (
+      document.getElementById("quantity").value.trim() === "" ||
+      !Number.isInteger(Number(document.getElementById("quantity").value)) ||
+      !Number.isFinite(Number(document.getElementById("quantity").value))
+    ) {
+      document.getElementById("quantityerr").hidden = false;
+      return false;
+    } else {
+      document.getElementById("quantityerr").hidden = true;
+    }
+    if (
+      document.getElementById("price").value <= 0 ||
+      !/^\d+(\.\d{1,2})?$/.test(document.getElementById("price").value)
+    ) {
+      document.getElementById("priceerr").hidden = false;
+      return false;
+    } else {
+      document.getElementById("priceerr").hidden = true;
+    }
+    
+    return true;
+  };
+  validateFunction();
+  if (validateFunction()) {
+    const body = {};
+    body.id = crypto.randomUUID()
+    body.name = document.getElementById("name").value;
+    body.scientificName = document.getElementById("scientific").value;
+    body.category = document.getElementById("category").value;
+    body.exposition = document.getElementById("expo").value;
+    body.quantity = document.getElementById("quantity").value;
+    body.price = document.getElementById("price").value;
+    body.image = document.getElementById("image").value || ""
+    fetchPlants(plantsURL, { method: "POST", body });
+    createPlants();
+    dialog.close();
+    form.reset();
+  }
+});
+
+
