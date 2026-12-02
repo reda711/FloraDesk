@@ -98,19 +98,13 @@ const fetchPlants = async (url, options = {}) => {
     p.textContent =
       "Oops there was something wrong fetching plants data, try again later";
     plantsStatus.appendChild(p);
-
     console.error(error);
+    throw error
   }
 };
-
-const createPlants = async () => {
-  const result = await fetchPlants(plantsURL);
-
-  if (!Array.isArray(result)) return;
-
+const createCard = (array) => {
   plantsContainer.innerHTML = "";
-
-  result.forEach((element) => {
+  array.forEach((element) => {
     const article = document.createElement("article");
     plantsContainer.appendChild(article);
     article.classList.add(
@@ -138,8 +132,8 @@ const createPlants = async () => {
     const divnum = document.createElement("div");
     const price = document.createElement("p");
     const stock = document.createElement("p");
-    if (element.quantity < 5) {
-      const badge = document.createElement("span");
+    const badge = document.createElement("span");
+    if (Number.isFinite(element.quantity) && element.quantity >= 0 && element.quantity < 5) {
       badge.style.position = "absolute";
       badge.classList.add(
         "text-white",
@@ -182,7 +176,13 @@ const createPlants = async () => {
     article.append(divone, divtwo, divthree);
   });
 };
-createPlants();
+
+const createPlantsLoad = async () => {
+  const result = await fetchPlants(plantsURL);
+  if (!Array.isArray(result)) return;
+  createCard(result);
+};
+createPlantsLoad();
 
 document.getElementById("add-btn").addEventListener("click", () => {
   dialog.showModal();
@@ -237,25 +237,36 @@ form.addEventListener("submit", (event) => {
     } else {
       document.getElementById("priceerr").hidden = true;
     }
-    
+
     return true;
   };
   validateFunction();
   if (validateFunction()) {
     const body = {};
-    body.id = crypto.randomUUID()
+    body.id = crypto.randomUUID();
     body.name = document.getElementById("name").value;
     body.scientificName = document.getElementById("scientific").value;
     body.category = document.getElementById("category").value;
     body.exposition = document.getElementById("expo").value;
     body.quantity = document.getElementById("quantity").value;
     body.price = document.getElementById("price").value;
-    body.image = document.getElementById("image").value || ""
+    body.image = document.getElementById("image").value || "";
     fetchPlants(plantsURL, { method: "POST", body });
-    createPlants();
+    createPlantsLoad();
     dialog.close();
     form.reset();
   }
+});
+
+const searchFunction = document.getElementById("search").addEventListener("input", async () => {
+  const plantsData = await fetchPlants(plantsURL);
+  const searchedPlants = plantsData.filter((element) => 
+    normalizeName(element.name).includes(
+      normalizeName(document.getElementById("search").value)) || 
+      normalizeName(element.scientificName).includes(
+      normalizeName(document.getElementById("search").value))
+  );
+  createCard(searchedPlants);
 });
 
 
