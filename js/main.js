@@ -197,7 +197,7 @@ document.getElementById("add-btn").addEventListener("click", () => {
   form.reset()
   dialog.showModal();
   selectedPlantId = ""
-    log()
+    
 
 });
 document.getElementById("cancel-btn").addEventListener("click", () => {
@@ -392,19 +392,15 @@ sortInput.addEventListener("change", async() => {
 });
 
 const FindPlantIndex = (plantsArr, plantId) => plantsArr.findIndex((plant) => plant.id === plantId)
-const EditPlantData = (data) => {
-
-}
 
 plantsContainer.addEventListener("click" , async (e) => {
-    const editbtn = e.target.closest(".editbtn")
-    if(!editbtn) return 
+    const editBtn = e.target.closest(".editbtn")
+    if(!editBtn) return 
     const data = await catsAndSearchData()
-    
-    const parent = editbtn.parentElement;
+    const parent = editBtn.parentElement;
     selectedPlantId = parent.id
     const index = FindPlantIndex(data, selectedPlantId)
-    log()
+    
     if(index !== -1){
     dialog.showModal()
     document.getElementById("name").value = data[index].name
@@ -417,7 +413,25 @@ plantsContainer.addEventListener("click" , async (e) => {
     document.getElementById("image").value = data[index].image
     }
     else return
-    
 })
 
-const log = () => console.log(selectedPlantId);
+
+
+plantsContainer.addEventListener("click" , async (e) => {
+    const deleteBtn = e.target.closest(".deletebtn")
+    if(!deleteBtn) return 
+    const data = await catsAndSearchData()
+    const parent = deleteBtn.parentElement;
+    selectedPlantId = parent.id
+    const index = FindPlantIndex(data, selectedPlantId)
+    
+    if(index !== -1){
+    if (!confirm("Are you sure you want to delete this plant")) return
+    else {
+      fetchPlants(`${plantsURL}/${selectedPlantId}` , {method : "DELETE"})
+    }
+    
+    
+    }
+    else return
+})
