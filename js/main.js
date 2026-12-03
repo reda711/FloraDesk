@@ -5,6 +5,10 @@ const plantsStatus = document.getElementById("status");
 const plantsURL = "http://localhost:3000/plants";
 const dialog = document.getElementById("modal");
 const form = document.getElementById("plant-form");
+const sortInput = document.getElementById("sort");
+let catsData = [];
+let selectedPlantId = ""
+
 
 const normalizeName = (name) => {
   return name
@@ -90,18 +94,18 @@ const fetchPlants = async (url, options = {}) => {
     if (!response.ok) {
       throw new Error(`HTTP error: ${response.status}`);
     }
-
     return await response.json();
   } catch (error) {
-    const p = document.createElement("p");
-    p.classList.add("text-red", "text-3xl", "flex", "justify-center");
+    const p = document.getElementById("fetch-err");
+    p.classList.add("text-red", "text-3xl", "flex", "justify-center", "flex");
     p.textContent =
       "Oops there was something wrong fetching plants data, try again later";
     plantsStatus.appendChild(p);
     console.error(error);
-    throw error
+    throw error;
   }
 };
+let catsAndSearchData = async () => await fetchPlants(plantsURL);
 const createCard = (array) => {
   plantsContainer.innerHTML = "";
   array.forEach((element) => {
@@ -111,8 +115,7 @@ const createCard = (array) => {
       "flex",
       "flex-col",
       "border",
-      "rounded-xl",
-      "overflow-hidden",
+      "rounded-xl"
     );
     const divone = document.createElement("div");
     divone.classList.add("text-3xl", "grid");
@@ -133,7 +136,11 @@ const createCard = (array) => {
     const price = document.createElement("p");
     const stock = document.createElement("p");
     const badge = document.createElement("span");
-    if (Number.isFinite(element.quantity) && element.quantity >= 0 && element.quantity < 5) {
+    if (
+      Number.isFinite(element.quantity) &&
+      element.quantity >= 0 &&
+      element.quantity < 5
+    ) {
       badge.style.position = "absolute";
       badge.classList.add(
         "text-white",
@@ -165,6 +172,7 @@ const createCard = (array) => {
     divtwo.append(name, scientificName, desc, divnum);
     const divthree = document.createElement("div");
     divthree.classList.add("flex", "justify-around", "mt-2");
+    divthree.id= element.id
     divthree.style.paddingBottom = "12px";
     const editBtn = document.createElement("button");
     const deleteBtn = document.createElement("button");
@@ -181,11 +189,16 @@ const createPlantsLoad = async () => {
   const result = await fetchPlants(plantsURL);
   if (!Array.isArray(result)) return;
   createCard(result);
+  catsData = result;
 };
 createPlantsLoad();
 
 document.getElementById("add-btn").addEventListener("click", () => {
+  form.reset()
   dialog.showModal();
+  selectedPlantId = ""
+    log()
+
 });
 document.getElementById("cancel-btn").addEventListener("click", () => {
   dialog.close();
@@ -199,22 +212,23 @@ document.addEventListener("keydown", (event) => {
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
+  let validate = true
   const validateFunction = () => {
     if (!document.getElementById("name").value.trim()) {
       document.getElementById("nameerr").hidden = false;
-      return false;
+      validate = false;
     } else {
       document.getElementById("nameerr").hidden = true;
     }
     if (document.getElementById("category").value === "all") {
       document.getElementById("caterr").hidden = false;
-      return false;
+      validate = false;
     } else {
       document.getElementById("caterr").hidden = true;
     }
     if (document.getElementById("expo").value === "all") {
       document.getElementById("expoerr").hidden = false;
-      return false;
+      validate = false;
     } else {
       document.getElementById("expoerr").hidden = true;
     }
@@ -224,7 +238,7 @@ form.addEventListener("submit", (event) => {
       !Number.isFinite(Number(document.getElementById("quantity").value))
     ) {
       document.getElementById("quantityerr").hidden = false;
-      return false;
+      validate = false;
     } else {
       document.getElementById("quantityerr").hidden = true;
     }
@@ -233,15 +247,16 @@ form.addEventListener("submit", (event) => {
       !/^\d+(\.\d{1,2})?$/.test(document.getElementById("price").value)
     ) {
       document.getElementById("priceerr").hidden = false;
-      return false;
+      validate = false;
     } else {
       document.getElementById("priceerr").hidden = true;
     }
 
-    return true;
+    return validate;
   };
   validateFunction();
   if (validateFunction()) {
+    if(!selectedPlantId){
     const body = {};
     body.id = crypto.randomUUID();
     body.name = document.getElementById("name").value;
@@ -250,23 +265,159 @@ form.addEventListener("submit", (event) => {
     body.exposition = document.getElementById("expo").value;
     body.quantity = document.getElementById("quantity").value;
     body.price = document.getElementById("price").value;
-    body.image = document.getElementById("image").value || "";
+    body.image = document.getElementById("image").value || "https://static.thenounproject.com/png/no-image-available-icon-1554490-512.png";
     fetchPlants(plantsURL, { method: "POST", body });
     createPlantsLoad();
     dialog.close();
+    form.reset();}
+    else {
+    const body = {};
+    body.id = crypto.randomUUID();
+    body.name = document.getElementById("name").value;
+    body.scientificName = document.getElementById("scientific").value;
+    body.category = document.getElementById("category").value;
+    body.exposition = document.getElementById("expo").value;
+    body.quantity = document.getElementById("quantity").value;
+    body.price = document.getElementById("price").value;
+    body.image = document.getElementById("image").value || "https://static.thenounproject.com/png/no-image-available-icon-1554490-512.png";
+    fetchPlants(`${plantsURL}/${selectedPlantId}`, { method: "PATCH", body });
+    createPlantsLoad();
+    dialog.close();
     form.reset();
+    }
+  }
+  else return
+});
+
+document.getElementById("reset-btn").addEventListener("click", () => {
+  sortInput.value = "default";
+  document.getElementById("search").value = "";
+  createPlantsLoad();
+});
+
+const stockManagement = async () => {
+  const data = await fetchPlants(plantsURL);
+  const refs = data.length;
+  const totalPrice = data.reduce((a, b) => a + Number(b.price), 0);
+  const totalUnits = data.reduce((a, b) => a + Number(b.quantity), 0);
+  const totalCrit = data.filter((element) => element.quantity < 5).length;
+  document.getElementById("kpi-refs").textContent = refs;
+  document.getElementById("kpi-units").textContent = `${totalUnits} Unités`;
+  document.getElementById("kpi-value").textContent = `${totalPrice} DH`;
+  document.getElementById("kpi-crit").textContent = `${totalCrit} Références`;
+};
+stockManagement();
+
+const filterPlantsByCategory = (data, category) => {
+  if (category === "Toutes") {
+    return data;
+  } else if (category === "Plante d'intérieur") {
+    return data.filter((element) => element.category === "Plante d'intérieur");
+  } else if (category === "Aromatique") {
+    return data.filter((element) => element.category === "Aromatique");
+  } else if (category === "Arbre fruitier") {
+    return data.filter((element) => element.category === "Arbre fruitier");
+  } else if (category === "Succulente") {
+    return data.filter((element) => element.category === "Succulente");
+  } else if (category === "Plante ornementale") {
+    return data.filter((element) => element.category === "Plante ornementale");
+  }
+};
+const catsFiltering = cats.addEventListener("click", async (e) => {
+  const selectedBtn = e.target.closest(".cat");
+  if (!selectedBtn) return;
+  document
+    .querySelectorAll(".cat")
+    .forEach((btn) => btn.classList.remove("on"));
+  selectedBtn.classList.add("on");
+
+  const selectedCategory = selectedBtn.querySelector(".cat-name").textContent;
+  const plantsData = await fetchPlants(plantsURL);
+  catsData = filterPlantsByCategory(plantsData, selectedCategory);
+  createCard(catsData);
+  document.getElementById("search").value = "";
+});
+
+const filterPlantsBySearchBar = () => {
+  catsAndSearchData = catsData.filter(
+    (element) =>
+      normalizeName(element.name).includes(
+        normalizeName(document.getElementById("search").value),
+      ) ||
+      normalizeName(element.scientificName).includes(
+        normalizeName(document.getElementById("search").value),
+      ),
+  );
+};
+
+
+const searchFiltering = document
+  .getElementById("search")
+  .addEventListener("input", () => {
+    filterPlantsBySearchBar();
+    createCard(catsAndSearchData);
+  });
+
+
+sortInput.addEventListener("change", async() => {
+  const data = await catsAndSearchData()  
+  if(sortInput.value === "name-desc"){
+    data.sort((a, b) => b.name.localeCompare(a.name))
+    createCard(data)
+  }
+  else if (sortInput.value === "name-asc") {
+    data.sort((a, b) => a.name.localeCompare(b.name))
+    createCard(data)
+  }
+  else if(sortInput.value === "price-asc"){
+    data.sort((a, b) => a.price - b.price)
+    createCard(data)
+  }
+  else if(sortInput.value === "price-desc"){
+    data.sort((a, b) => b.price - a.price)
+    createCard(data)
+  }
+  else if(sortInput.value === "price-asc"){
+    data.sort((a, b) => a.price - b.price)
+    createCard(data)
+  }
+  else if(sortInput.value === "qty-asc"){
+    data.sort((a, b) => a.quantity - b.quantity)
+    createCard(data)
+  }
+  else if(sortInput.value === "qty-desc"){
+    data.sort((a, b) => b.quantity - a.quantity)
+    createCard(data)
   }
 });
 
-const searchFunction = document.getElementById("search").addEventListener("input", async () => {
-  const plantsData = await fetchPlants(plantsURL);
-  const searchedPlants = plantsData.filter((element) => 
-    normalizeName(element.name).includes(
-      normalizeName(document.getElementById("search").value)) || 
-      normalizeName(element.scientificName).includes(
-      normalizeName(document.getElementById("search").value))
-  );
-  createCard(searchedPlants);
-});
+const FindPlantIndex = (plantsArr, plantId) => plantsArr.findIndex((plant) => plant.id === plantId)
+const EditPlantData = (data) => {
 
+}
 
+plantsContainer.addEventListener("click" , async (e) => {
+    const editbtn = e.target.closest(".editbtn")
+    if(!editbtn) return 
+    const data = await catsAndSearchData()
+    
+    const parent = editbtn.parentElement;
+    selectedPlantId = parent.id
+    const index = FindPlantIndex(data, selectedPlantId)
+    log()
+    if(index !== -1){
+    dialog.showModal()
+    document.getElementById("name").value = data[index].name
+    if(data[index].scientificName === undefined) document.getElementById("scientific").value = ""
+   else document.getElementById("scientific").value = data[index].scientificName  
+    document.getElementById("category").value = data[index].category
+    document.getElementById("expo").value = data[index].exposition
+    document.getElementById("quantity").value = data[index].quantity
+    document.getElementById("price").value = data[index].price
+    document.getElementById("image").value = data[index].image
+    }
+    else return
+    
+})
+
+const log = () => console.log(selectedPlantId);

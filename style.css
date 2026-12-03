@@ -16,7 +16,14 @@
 .weather-card{display:grid;gap:.6rem;background:var(--blush);border-radius:12px;padding:.9rem;margin-top:.9rem}
 .weather-card .temp{font-family:var(--serif);font-size:2.6rem;font-weight:700;color:var(--wine);line-height:1}
 .weather-card .tip{font-weight:700;color:var(--wine-d)}
-.editbtn{background-color:var(--red);color: white;border-radius: 8px;width: 40%;}
-.deletebtn{background-color:var(--red);color: white;border-radius: 8px;width: 40%;}
+.editbtn{background-color:var(--red);color:white;border-radius: 8px;width: 40%; height: 40px;}
+.deletebtn{background-color:var(--red);color:white;border-radius: 8px;width: 40%;}
+.editbtn:hover,.deletebtn:hover{cursor: pointer;}
+.cats{display:flex;gap:1rem;overflow-x:auto;padding:.3rem .2rem 1rem;justify-content:flex-start}
+@media(min-width:900px){.cats{justify-content:center}}
+.cat{background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.35rem;min-width:104px;font:inherit;color:var(--tx)}
+.circle{width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,var(--blush) 70%);display:grid;place-items:center;font-size:2.6rem;border:3px solid transparent;transition:.2s}
+.cat:hover .circle{transform:translateY(-3px)}
+.cat.on .circle{border-color:var(--wine);box-shadow:0 6px 16px #6d1a3633}
+.cat-name{font-family:var(--serif);font-weight:600;font-size:1.05rem}.cat small{color:var(--mut)}.cat.on .cat-name{color:var(--wine)}
 
-.editbtn:hover,.deletebtn:hover {cursor: pointer;}
