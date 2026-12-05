@@ -7,8 +7,8 @@
     --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
       "Courier New", monospace;
+    --color-red-600: oklch(57.7% 0.245 27.325);
     --color-red-700: oklch(50.5% 0.213 27.518);
-    --color-gray-500: oklch(55.1% 0.027 264.364);
     --color-gray-600: oklch(44.6% 0.03 256.802);
     --color-gray-800: oklch(27.8% 0.033 256.848);
     --color-black: #000;
@@ -31,8 +31,8 @@
     --text-3xl--line-height: calc(2.25 / 1.875);
     --text-4xl: 2.25rem;
     --text-4xl--line-height: calc(2.5 / 2.25);
-    --text-6xl: 3.75rem;
-    --text-6xl--line-height: 1;
+    --text-5xl: 3rem;
+    --text-5xl--line-height: 1;
     --font-weight-normal: 400;
     --font-weight-bold: 700;
     --radius-lg: 0.5rem;
@@ -41,10 +41,8 @@
     --default-font-family: var(--font-sans);
     --default-mono-font-family: var(--font-mono);
     --color-wine: #6d1a36;
-    --color-wine-d: #4d1127;
     --color-blush: #f5e3e4;
     --color-cream: #fcf6f4;
-    --color-tx: #3b2029;
     --color-red: #b3203f;
   }
 }
@@ -208,6 +206,12 @@
     white-space: nowrap;
     border-width: 0;
   }
+  .absolute {
+    position: absolute;
+  }
+  .relative {
+    position: relative;
+  }
   .sticky {
     position: sticky;
   }
@@ -307,8 +311,14 @@
   .w-9\/10 {
     width: calc(9 / 10 * 100%);
   }
+  .w-16 {
+    width: calc(var(--spacing) * 16);
+  }
   .w-24 {
     width: calc(var(--spacing) * 24);
+  }
+  .w-96 {
+    width: calc(var(--spacing) * 96);
   }
   .w-\[92vw\] {
     width: 92vw;
@@ -336,6 +346,9 @@
   }
   .grid-cols-2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid-cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .flex-col {
     flex-direction: column;
@@ -372,9 +385,6 @@
   }
   .gap-8 {
     gap: calc(var(--spacing) * 8);
-  }
-  .overflow-x-auto {
-    overflow-x: auto;
   }
   .rounded {
     border-radius: 0.25rem;
@@ -484,6 +494,9 @@
   .font-sans {
     font-family: var(--font-sans);
   }
+  .font-serif {
+    font-family: var(--font-serif);
+  }
   .text-2xl {
     font-size: var(--text-2xl);
     line-height: var(--tw-leading, var(--text-2xl--line-height));
@@ -491,6 +504,14 @@
   .text-3xl {
     font-size: var(--text-3xl);
     line-height: var(--tw-leading, var(--text-3xl--line-height));
+  }
+  .text-4xl {
+    font-size: var(--text-4xl);
+    line-height: var(--tw-leading, var(--text-4xl--line-height));
+  }
+  .text-5xl {
+    font-size: var(--text-5xl);
+    line-height: var(--tw-leading, var(--text-5xl--line-height));
   }
   .text-lg {
     font-size: var(--text-lg);
@@ -524,6 +545,9 @@
   }
   .text-red {
     color: var(--color-red);
+  }
+  .text-red-600 {
+    color: var(--color-red-600);
   }
   .text-red-700 {
     color: var(--color-red-700);
@@ -562,6 +586,9 @@
     }
   }
   @media (width >= 40rem) {
+    .sm\:flex {
+      display: flex;
+    }
     .sm\:grid-cols-2 {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -626,25 +653,6 @@
   --r: 12px;
   --serif: "Cormorant Garamond",Georgia,"Times New Roman",serif;
   --sans: "DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-}
-.weather-card {
-  display: grid;
-  gap: .6rem;
-  background: var(--blush);
-  border-radius: 12px;
-  padding: .9rem;
-  margin-top: .9rem;
-}
-.weather-card .temp {
-  font-family: var(--serif);
-  font-size: 2.6rem;
-  font-weight: 700;
-  color: var(--wine);
-  line-height: 1;
-}
-.weather-card .tip {
-  font-weight: 700;
-  color: var(--wine-d);
 }
 @property --tw-border-style {
   syntax: "*";

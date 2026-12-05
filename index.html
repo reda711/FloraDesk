@@ -105,7 +105,7 @@
           Par catégorie
           <span class="flex-1 h-px bg-wine/20"></span>
         </h2>
-        <div id="cats" class="cats">
+        <div id="cats" class="cats grid grid-cols-3 lg:flex">
           <button type="button" class="cat on">
             <span class="circle">🌺</span
             ><span class="cat-name">Toutes</span></button
@@ -114,8 +114,9 @@
             ><span class="cat-name">Plante d'intérieur</span></button
           ><button type="button" class="cat">
             <span class="circle">🌿</span
-            ><span class="cat-name">Aromatique</span></button
-          ><button type="button" class="cat">
+            ><span class="cat-name">Aromatique</span>
+          </button>
+          <button type="button" class="cat">
             <span class="circle">🍊</span
             ><span class="cat-name">Arbre fruitier</span></button
           ><button type="button" class="cat">
@@ -200,8 +201,8 @@
           </button>
         </div>
 
-        <div id="status" class="text-center text-gray-600"></div>
-        <p id="fetch-err"></p>
+        <div id="status" class="text-center text-red-600 font-bold">
+        <p id="fetch-err" class="w-full flex justify-center"></p></div>
         <div
           id="grid"
           class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"

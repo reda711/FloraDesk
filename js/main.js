@@ -7,8 +7,7 @@ const dialog = document.getElementById("modal");
 const form = document.getElementById("plant-form");
 const sortInput = document.getElementById("sort");
 let catsData = [];
-let selectedPlantId = ""
-
+let selectedPlantId = "";
 
 const normalizeName = (name) => {
   return name
@@ -51,7 +50,7 @@ weatherForm.addEventListener("submit", async (e) => {
       const details = document.createElement("div");
 
       const wind = document.createTextNode(
-        `💨 Vent : ${cityData.wind_speed_10m}`,
+        `💨 Vent : ${cityData.wind_speed_10m} KM/H`,
       );
 
       const lineBreak = document.createElement("br");
@@ -61,10 +60,31 @@ weatherForm.addEventListener("submit", async (e) => {
       );
 
       details.append(wind, lineBreak, precipitation);
+const getWeatherAdvice = (temperature, precipitation, wind) => {
+
+    if (precipitation > 0) {
+        return "🌧️ Rain detected: reduce outdoor watering.";
+    }
+
+    if (temperature >= 30) {
+        return "🔥 High temperature: check soil moisture frequently.";
+    }
+
+    if (temperature <= 5) {
+        return "❄️ Cold weather: protect sensitive plants.";
+    }
+
+    if (wind >= 30) {
+        return "💨 Strong wind: avoid watering during windy periods.";
+    }
+
+    return "🌱 Normal conditions: check soil moisture before watering.";
+};
+  const advice = getWeatherAdvice(cityData.temperature_2m , cityData.precipitation , cityData.wind_speed_10m)
 
       const tip = document.createElement("div");
       tip.classList.add("tip");
-      tip.textContent = "✅ Conditions favorables : arrosage normal.";
+      tip.textContent = advice;
 
       weatherCard.append(cityInfo, details, tip);
 
@@ -111,22 +131,15 @@ const createCard = (array) => {
   array.forEach((element) => {
     const article = document.createElement("article");
     plantsContainer.appendChild(article);
-    article.classList.add(
-      "flex",
-      "flex-col",
-      "border",
-      "rounded-xl"
-    );
+    article.classList.add("flex", "flex-col", "border", "rounded-xl");
     const divone = document.createElement("div");
     divone.classList.add("text-3xl", "grid");
     divone.style.position = "relative";
     const img = document.createElement("img");
     img.src = element.image;
+    img.classList.add("image");
 
     divone.appendChild(img);
-    img.style.width = "350px";
-    img.style.height = "200px";
-    img.style.objectFit = "cover";
     img.style.borderRadius = "12px 12px 0 0";
     const divtwo = document.createElement("div");
     const name = document.createElement("h2");
@@ -172,7 +185,7 @@ const createCard = (array) => {
     divtwo.append(name, scientificName, desc, divnum);
     const divthree = document.createElement("div");
     divthree.classList.add("flex", "justify-around", "mt-2");
-    divthree.id= element.id
+    divthree.id = element.id;
     divthree.style.paddingBottom = "12px";
     const editBtn = document.createElement("button");
     const deleteBtn = document.createElement("button");
@@ -187,18 +200,25 @@ const createCard = (array) => {
 
 const createPlantsLoad = async () => {
   const result = await fetchPlants(plantsURL);
-  if (!Array.isArray(result)) return;
-  createCard(result);
-  catsData = result;
+
+  if (!Array.isArray(result)) {
+    return;
+  }
+  if (result.length === 0) {
+    const p = document.getElementById("fetch-err");
+    p.textContent = "No plants are available";
+    p.classList.add("w-96", "text-4xl", "flex", "items-center");
+  } else {
+    createCard(result);
+    catsData = result;
+  }
 };
 createPlantsLoad();
 
 document.getElementById("add-btn").addEventListener("click", () => {
-  form.reset()
+  form.reset();
   dialog.showModal();
-  selectedPlantId = ""
-    
-
+  selectedPlantId = "";
 });
 document.getElementById("cancel-btn").addEventListener("click", () => {
   dialog.close();
@@ -212,7 +232,7 @@ document.addEventListener("keydown", (event) => {
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
-  let validate = true
+  let validate = true;
   const validateFunction = () => {
     if (!document.getElementById("name").value.trim()) {
       document.getElementById("nameerr").hidden = false;
@@ -256,37 +276,40 @@ form.addEventListener("submit", (event) => {
   };
   validateFunction();
   if (validateFunction()) {
-    if(!selectedPlantId){
-    const body = {};
-    body.id = crypto.randomUUID();
-    body.name = document.getElementById("name").value;
-    body.scientificName = document.getElementById("scientific").value;
-    body.category = document.getElementById("category").value;
-    body.exposition = document.getElementById("expo").value;
-    body.quantity = document.getElementById("quantity").value;
-    body.price = document.getElementById("price").value;
-    body.image = document.getElementById("image").value || "https://static.thenounproject.com/png/no-image-available-icon-1554490-512.png";
-    fetchPlants(plantsURL, { method: "POST", body });
-    createPlantsLoad();
-    dialog.close();
-    form.reset();}
-    else {
-    const body = {};
-    body.id = crypto.randomUUID();
-    body.name = document.getElementById("name").value;
-    body.scientificName = document.getElementById("scientific").value;
-    body.category = document.getElementById("category").value;
-    body.exposition = document.getElementById("expo").value;
-    body.quantity = document.getElementById("quantity").value;
-    body.price = document.getElementById("price").value;
-    body.image = document.getElementById("image").value || "https://static.thenounproject.com/png/no-image-available-icon-1554490-512.png";
-    fetchPlants(`${plantsURL}/${selectedPlantId}`, { method: "PATCH", body });
-    createPlantsLoad();
-    dialog.close();
-    form.reset();
+    if (!selectedPlantId) {
+      const body = {};
+      body.id = crypto.randomUUID();
+      body.name = document.getElementById("name").value;
+      body.scientificName = document.getElementById("scientific").value;
+      body.category = document.getElementById("category").value;
+      body.exposition = document.getElementById("expo").value;
+      body.quantity = document.getElementById("quantity").value;
+      body.price = document.getElementById("price").value;
+      body.image =
+        document.getElementById("image").value ||
+        "https://static.thenounproject.com/png/no-image-available-icon-1554490-512.png";
+      fetchPlants(plantsURL, { method: "POST", body });
+      createPlantsLoad();
+      dialog.close();
+      form.reset();
+    } else {
+      const body = {};
+      body.id = crypto.randomUUID();
+      body.name = document.getElementById("name").value;
+      body.scientificName = document.getElementById("scientific").value;
+      body.category = document.getElementById("category").value;
+      body.exposition = document.getElementById("expo").value;
+      body.quantity = document.getElementById("quantity").value;
+      body.price = document.getElementById("price").value;
+      body.image =
+        document.getElementById("image").value ||
+        "https://static.thenounproject.com/png/no-image-available-icon-1554490-512.png";
+      fetchPlants(`${plantsURL}/${selectedPlantId}`, { method: "PATCH", body });
+      createPlantsLoad();
+      dialog.close();
+      form.reset();
     }
-  }
-  else return
+  } else return;
 });
 
 document.getElementById("reset-btn").addEventListener("click", () => {
@@ -298,7 +321,7 @@ document.getElementById("reset-btn").addEventListener("click", () => {
 const stockManagement = async () => {
   const data = await fetchPlants(plantsURL);
   const refs = data.length;
-  const totalPrice = data.reduce((a, b) => a + Number(b.price), 0);
+  const totalPrice = data.reduce((a, b) => a + Number(b.price * b.quantity), 0);
   const totalUnits = data.reduce((a, b) => a + Number(b.quantity), 0);
   const totalCrit = data.filter((element) => element.quantity < 5).length;
   document.getElementById("kpi-refs").textContent = refs;
@@ -350,7 +373,6 @@ const filterPlantsBySearchBar = () => {
   );
 };
 
-
 const searchFiltering = document
   .getElementById("search")
   .addEventListener("input", () => {
@@ -358,80 +380,67 @@ const searchFiltering = document
     createCard(catsAndSearchData);
   });
 
-
-sortInput.addEventListener("change", async() => {
-  const data = await catsAndSearchData()  
-  if(sortInput.value === "name-desc"){
-    data.sort((a, b) => b.name.localeCompare(a.name))
-    createCard(data)
-  }
-  else if (sortInput.value === "name-asc") {
-    data.sort((a, b) => a.name.localeCompare(b.name))
-    createCard(data)
-  }
-  else if(sortInput.value === "price-asc"){
-    data.sort((a, b) => a.price - b.price)
-    createCard(data)
-  }
-  else if(sortInput.value === "price-desc"){
-    data.sort((a, b) => b.price - a.price)
-    createCard(data)
-  }
-  else if(sortInput.value === "price-asc"){
-    data.sort((a, b) => a.price - b.price)
-    createCard(data)
-  }
-  else if(sortInput.value === "qty-asc"){
-    data.sort((a, b) => a.quantity - b.quantity)
-    createCard(data)
-  }
-  else if(sortInput.value === "qty-desc"){
-    data.sort((a, b) => b.quantity - a.quantity)
-    createCard(data)
+sortInput.addEventListener("change", async () => {
+  const data = await catsAndSearchData();
+  if (sortInput.value === "name-desc") {
+    data.sort((a, b) => b.name.localeCompare(a.name));
+    createCard(data);
+  } else if (sortInput.value === "name-asc") {
+    data.sort((a, b) => a.name.localeCompare(b.name));
+    createCard(data);
+  } else if (sortInput.value === "price-asc") {
+    data.sort((a, b) => a.price - b.price);
+    createCard(data);
+  } else if (sortInput.value === "price-desc") {
+    data.sort((a, b) => b.price - a.price);
+    createCard(data);
+  } else if (sortInput.value === "price-asc") {
+    data.sort((a, b) => a.price - b.price);
+    createCard(data);
+  } else if (sortInput.value === "qty-asc") {
+    data.sort((a, b) => a.quantity - b.quantity);
+    createCard(data);
+  } else if (sortInput.value === "qty-desc") {
+    data.sort((a, b) => b.quantity - a.quantity);
+    createCard(data);
   }
 });
 
-const FindPlantIndex = (plantsArr, plantId) => plantsArr.findIndex((plant) => plant.id === plantId)
+const FindPlantIndex = (plantsArr, plantId) =>
+  plantsArr.findIndex((plant) => plant.id === plantId);
 
-plantsContainer.addEventListener("click" , async (e) => {
-    const editBtn = e.target.closest(".editbtn")
-    if(!editBtn) return 
-    const data = await catsAndSearchData()
-    const parent = editBtn.parentElement;
-    selectedPlantId = parent.id
-    const index = FindPlantIndex(data, selectedPlantId)
-    
-    if(index !== -1){
-    dialog.showModal()
-    document.getElementById("name").value = data[index].name
-    if(data[index].scientificName === undefined) document.getElementById("scientific").value = ""
-   else document.getElementById("scientific").value = data[index].scientificName  
-    document.getElementById("category").value = data[index].category
-    document.getElementById("expo").value = data[index].exposition
-    document.getElementById("quantity").value = data[index].quantity
-    document.getElementById("price").value = data[index].price
-    document.getElementById("image").value = data[index].image
-    }
-    else return
-})
+plantsContainer.addEventListener("click", async (e) => {
+  const editBtn = e.target.closest(".editbtn");
+  if (!editBtn) return;
+  const data = await catsAndSearchData();
+  const parent = editBtn.parentElement;
+  selectedPlantId = parent.id;
+  const index = FindPlantIndex(data, selectedPlantId);
 
+  if (index !== -1) {
+    dialog.showModal();
+    document.getElementById("name").value = data[index].name;
+    document.getElementById("scientific").value = data[index].scientificName;
+    document.getElementById("category").value = data[index].category;
+    document.getElementById("expo").value = data[index].exposition;
+    document.getElementById("quantity").value = data[index].quantity;
+    document.getElementById("price").value = data[index].price;
+    document.getElementById("image").value = data[index].image;
+  } else return;
+});
 
+plantsContainer.addEventListener("click", async (e) => {
+  const deleteBtn = e.target.closest(".deletebtn");
+  if (!deleteBtn) return;
+  const data = await catsAndSearchData();
+  const parent = deleteBtn.parentElement;
+  selectedPlantId = parent.id;
+  const index = FindPlantIndex(data, selectedPlantId);
 
-plantsContainer.addEventListener("click" , async (e) => {
-    const deleteBtn = e.target.closest(".deletebtn")
-    if(!deleteBtn) return 
-    const data = await catsAndSearchData()
-    const parent = deleteBtn.parentElement;
-    selectedPlantId = parent.id
-    const index = FindPlantIndex(data, selectedPlantId)
-    
-    if(index !== -1){
-    if (!confirm("Are you sure you want to delete this plant")) return
+  if (index !== -1) {
+    if (!confirm("Are you sure you want to delete this plant")) return;
     else {
-      fetchPlants(`${plantsURL}/${selectedPlantId}` , {method : "DELETE"})
+      fetchPlants(`${plantsURL}/${selectedPlantId}`, { method: "DELETE" });
     }
-    
-    
-    }
-    else return
-})
+  } else return;
+});

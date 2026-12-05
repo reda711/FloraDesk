@@ -13,6 +13,8 @@ const getCityData = async (cords) => {
       throw new Error(`https error ${data.status}`);
     }
     const result = await data.json();
+    console.log(result);
+    
     return result.current;
   } catch (error) {
     console.error(error);
@@ -27,12 +29,12 @@ export const getWeatherData = async (city) => {
       throw new Error(`HTTP Error: ${response.status}`);
     }
     const result = await data.json();
+    
     if (result.results === undefined) {
       meteoError.textContent = `⚠️ Ville introuvable : « ${city} ».`;
-      meteoError.classList.remove("hidden");
+      meteoError.style.display = "block"
       return;
     }
-
     const citydata = result?.results;
     const cords = {};
     cords.latitude = citydata[0].latitude;
